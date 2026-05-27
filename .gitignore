@@ -24,3 +24,5 @@ tools/bench/tests/.tmp/
 
 .DS_Store
 RANKED_PROPOSAL_PIPELINE_IMPLEMENTATION_CONTRACT.md
+.ant-colony/
+.cursor/hooks/state/
