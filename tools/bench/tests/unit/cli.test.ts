@@ -1,11 +1,25 @@
 import { describe, expect, it } from 'bun:test';
-import { parseArgs } from '../../src/cli.js';
+import { exitCodeForBenchmarkStatus, parseArgs } from '../../src/cli.js';
+
+describe('benchmark process status', () => {
+  it('returns non-zero exit codes for failed, errored, and interrupted reports', () => {
+    expect(exitCodeForBenchmarkStatus('passed')).toBe(0);
+    expect(exitCodeForBenchmarkStatus('failed')).toBe(1);
+    expect(exitCodeForBenchmarkStatus('errored')).toBe(1);
+    expect(exitCodeForBenchmarkStatus('interrupted')).toBe(130);
+  });
+});
 
 describe('bench cli args', () => {
   it('keeps cache and OpenTUI progress enabled by default', () => {
     const { options } = parseArgs(['accuracy']);
     expect(options.cacheEnabled).toBe(true);
     expect(options.progressEnabled).toBe(true);
+  });
+
+  it('keeps the persisted performance control enabled by default', () => {
+    const { options } = parseArgs(['performance']);
+    expect(options.cacheEnabled).toBe(true);
   });
 
   it('can disable every benchmark cache', () => {

@@ -79,6 +79,7 @@ export const openPerformanceCacheStore = async (
   }
 
   const persist = async (): Promise<void> => {
+    if (!options.enabled) return;
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
   };
