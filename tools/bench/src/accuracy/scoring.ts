@@ -46,7 +46,10 @@ export const scorePositiveScan = (
     };
   }
   const matchedTexts = expectedTexts.filter((expected) => decodedTexts.includes(expected));
-  if (matchedTexts.length === expectedTexts.length) {
+  if (
+    matchedTexts.length === expectedTexts.length &&
+    decodedTexts.length === expectedTexts.length
+  ) {
     return {
       kind: 'pass',
       decodedTexts,

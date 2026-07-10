@@ -132,6 +132,9 @@ export const sampleBenchCorpusAssets = (
       selection.maxAssets,
     );
   }
+  if (selected.length === 0) {
+    throw new Error('Benchmark selection matched no corpus assets.');
+  }
   return selected;
 };
 

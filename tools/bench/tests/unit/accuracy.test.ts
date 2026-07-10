@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 import { createTraceCollector, createTraceCounter } from '../../../../packages/ironqr/src/index.js';
-import { classifyIronqrFailure, summarizeIronqrTrace } from '../../src/accuracy/adapters/ironqr.js';
+import {
+  classifyIronqrFailure,
+  ironqrScanOptionsForBenchmark,
+  summarizeIronqrTrace,
+} from '../../src/accuracy/adapters/ironqr.js';
 import { openAccuracyCacheStore } from '../../src/accuracy/cache.js';
 import {
   isCacheableEngineResult,
@@ -45,6 +49,20 @@ describe('accuracy scoring', () => {
   it('scores a positive full match as pass', () => {
     const outcome = scorePositiveScan(['HELLO'], decodedScan('HELLO'));
     expect(outcome.kind).toBe('pass');
+    expect(outcome.matchedTexts).toEqual(['HELLO']);
+  });
+
+  it('does not fully pass when a positive scan also decodes an unexpected payload', () => {
+    const outcome = scorePositiveScan(['HELLO'], {
+      status: 'decoded',
+      attempted: true,
+      succeeded: true,
+      results: [{ text: 'HELLO' }, { text: 'HALLUCINATED' }],
+      failureReason: null,
+      error: null,
+    });
+
+    expect(outcome.kind).toBe('partial-pass');
     expect(outcome.matchedTexts).toEqual(['HELLO']);
   });
 
@@ -105,6 +123,10 @@ describe('accuracy scoring', () => {
 });
 
 describe('accuracy run options', () => {
+  it('does not derive IronQR multi-code search behavior from corpus ground truth', () => {
+    expect(ironqrScanOptionsForBenchmark()).toEqual({ allowMultiple: true });
+  });
+
   it('keeps ironqr traces disabled unless explicitly requested', () => {
     expect(normalizeAccuracyEngineRunOptions()).toEqual({
       verbose: false,

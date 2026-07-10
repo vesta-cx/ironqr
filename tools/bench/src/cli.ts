@@ -358,6 +358,19 @@ interface RunControl {
   readonly requestStop: () => void;
 }
 
+export const exitCodeForBenchmarkStatus = (
+  status: 'passed' | 'failed' | 'errored' | 'interrupted',
+): number => {
+  if (status === 'passed') return 0;
+  if (status === 'interrupted') return 130;
+  return 1;
+};
+
+const applyBenchmarkExitCode = (status: 'passed' | 'failed' | 'errored' | 'interrupted'): void => {
+  const exitCode = exitCodeForBenchmarkStatus(status);
+  if (exitCode !== 0) process.exitCode = exitCode;
+};
+
 const printSeedWhenLogOnly = (command: string, seed: string | null | undefined): void => {
   if (seed === undefined) return;
   console.log(`${command}Seed: ${JSON.stringify(seed)}`);
@@ -404,7 +417,7 @@ const runAccuracy = async (
   });
   printAccuracySummary(result, { failuresOnly: options.failuresOnly });
   await writeAccuracyReport(result);
-  if (result.status === 'errored') process.exitCode = 1;
+  applyBenchmarkExitCode(result.status);
 };
 
 const runPerformance = async (
@@ -448,7 +461,7 @@ const runPerformance = async (
   });
   printPerformanceSummary(result);
   await writePerformanceReport(result);
-  if (result.report.status === 'errored') process.exitCode = 1;
+  applyBenchmarkExitCode(result.report.status);
 };
 
 const printStudyList = (): void => {
@@ -581,7 +594,7 @@ const runSuite = async (
       accuracyReport,
       null,
     );
-    if (accuracyReport.status === 'errored') process.exitCode = 1;
+    applyBenchmarkExitCode(accuracyReport.status as 'errored' | 'interrupted');
     return;
   }
   await runPerformance(repoRoot, { ...suiteOptions, reportFile: performanceReportFile }, control);
@@ -595,7 +608,7 @@ const runSuite = async (
       accuracyReport,
       performanceReport,
     );
-    if (performanceReport.status === 'errored') process.exitCode = 1;
+    applyBenchmarkExitCode(performanceReport.status as 'errored' | 'interrupted');
     return;
   }
   const accuracyPass = readVerdict(accuracyReport, 'pass');

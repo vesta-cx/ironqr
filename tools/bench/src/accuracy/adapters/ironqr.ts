@@ -144,6 +144,11 @@ const createIronqrTrace = (mode: IronqrTraceMode): IronqrTraceSource | null => {
   }
 };
 
+/** Keep benchmark scanner policy independent from reviewed asset ground truth. */
+export const ironqrScanOptionsForBenchmark = (): { readonly allowMultiple: true } => ({
+  allowMultiple: true,
+});
+
 const scanWithIronqr = async (
   asset: Parameters<AccuracyEngine['scan']>[0],
   options: AccuracyEngineRunOptions = {},
@@ -152,9 +157,8 @@ const scanWithIronqr = async (
   const trace = createIronqrTrace(traceMode);
   try {
     const image = await asset.loadImage();
-    const allowMultiple = asset.expectedTexts.length > 1;
     const results = await scanFrame(image, {
-      allowMultiple,
+      ...ironqrScanOptionsForBenchmark(),
       ...(trace === null ? {} : { traceSink: trace }),
       ...(options.metricsSink === undefined ? {} : { metricsSink: options.metricsSink }),
     });

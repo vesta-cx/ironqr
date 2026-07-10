@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { openAccuracyCacheStore } from '../../src/accuracy/cache.js';
@@ -366,6 +366,17 @@ describe('accuracy cache', () => {
 });
 
 describe('performance cache', () => {
+  it('does not overwrite an existing cache file when disabled', async () => {
+    const file = await makeTempFile();
+    const original = '{"keep":"this"}\n';
+    await writeFile(file, original, 'utf8');
+
+    const store = await openPerformanceCacheStore(file, { enabled: false, refresh: false });
+    await store.save();
+
+    expect(await readFile(file, 'utf8')).toBe(original);
+  });
+
   it('returns hits as cached results so performance can skip scan work', async () => {
     const file = await makeTempFile();
     const optionsKey = performanceOptionsKey({
