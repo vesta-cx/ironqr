@@ -2,7 +2,7 @@
   "name": "ironqr",
   "version": "0.0.0",
   "description": "Browser-native QR Code Model 2 reader SDK with stylized-code tolerance.",
-  "license": "MIT",
+  "license": "MPL-2.0",
   "type": "module",
   "sideEffects": false,
   "files": [
