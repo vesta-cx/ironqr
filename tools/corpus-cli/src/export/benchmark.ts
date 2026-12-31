@@ -176,7 +176,7 @@ export const generateAttributionMd = (entries: readonly RealWorldBenchmarkEntry[
     '# Attribution',
     '',
     'The following images in this perfbench fixture require attribution under their respective licenses.',
-    'IronQR is open-source software (MCX License). Non-commercial (NC) licenses are used only for testing.',
+    'IronQR is open-source software (MPL-2.0). Non-commercial (NC) licenses are used only for testing.',
     '',
     '| Asset | License | Source | Author |',
     '|-------|---------|--------|--------|',

@@ -215,4 +215,4 @@ ironqr is in active development.
 
 ## License
 
-[MCX License (mia.cx) v1.0](./LICENSE) — MPL 2.0 derivative that treats SaaS as distribution requiring attribution.
+[Mozilla Public License 2.0](./LICENSE)
